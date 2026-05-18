@@ -1,0 +1,10 @@
+venv/
+.venv/
+.pip_packages/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.DS_Store
+employees.db
+*.db-journal

@@ -1,0 +1,102 @@
+{% extends "index.html" %}
+{% block title %}Rapoarte — HR Manager{% endblock %}
+
+{% block content %}
+<header class="topbar">
+  <div>
+    <h1>Rapoarte</h1>
+    <p>Fluturaș, salarii pe departament, total firmă</p>
+  </div>
+</header>
+
+<article class="panel report-section" id="payslip">
+  <div class="panel__header">
+    <h2>1. Fluturaș salarial</h2>
+  </div>
+  <form method="get" action="{{ url_for('reports') }}#payslip" class="report-form">
+    <label class="form-field">
+      <span>Selectează angajat</span>
+      <select name="employee_id" class="report-select" required>
+        <option value="">Alege...</option>
+        {% for emp in employees %}
+        <option value="{{ emp.id }}" {% if payslip_employee and payslip_employee.id == emp.id %}selected{% endif %}>
+          {{ emp.nume }} — {{ emp.departament }}
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn btn--primary">Generează fluturaș</button>
+  </form>
+
+  {% if payslip_employee and fluturas %}
+  <div class="payslip payslip--inline">
+    <div class="payslip__header">
+      <h3>COMPANIE S.R.L.</h3>
+      <p>Fluturaș salarial — {{ report_month }}</p>
+    </div>
+
+    <div class="payslip__row"><span>Angajat</span><strong>{{ payslip_employee.nume }}</strong></div>
+    <div class="payslip__row"><span>Funcție</span><span>{{ payslip_employee.functie }}</span></div>
+    <div class="payslip__row"><span>Departament</span><span>{{ payslip_employee.departament }}</span></div>
+
+    <p class="payslip__subtitle">Venituri</p>
+    <div class="payslip__row payslip__row--highlight"><span>Salariu brut</span><strong>{{ fluturas.brut | money }}</strong></div>
+
+    <p class="payslip__subtitle">Rețineri (din brut)</p>
+    <div class="payslip__row payslip__row--deduct"><span>CAS (Pensii) — 25%</span><span>-{{ fluturas.cas | money }}</span></div>
+    <div class="payslip__row payslip__row--deduct"><span>CASS (Sănătate) — 10%</span><span>-{{ fluturas.cass | money }}</span></div>
+
+    <p class="payslip__subtitle">Impozit pe venit</p>
+    <div class="payslip__row payslip__row--info"><span>Bază impozabilă</span><span>{{ fluturas.baza_impozit | money }}</span></div>
+    <p class="payslip__formula">Brut − CAS − CASS (ex: 5000 − 1750 = 3250 RON)</p>
+    <div class="payslip__row payslip__row--deduct"><span>Impozit pe venit — 10%</span><span>-{{ fluturas.impozit | money }}</span></div>
+
+    <div class="payslip__row payslip__row--total-deduct"><span>Total rețineri</span><span>-{{ fluturas.total_retineri | money }}</span></div>
+    <div class="payslip__row"><span>Salariu net (în mână)</span><span class="payslip__total">{{ fluturas.salariu_net | money }}</span></div>
+  </div>
+  {% endif %}
+</article>
+
+<article class="panel report-section" id="departments">
+  <div class="panel__header">
+    <h2>2. Salarii pe departamente</h2>
+  </div>
+
+  {% if dept_data %}
+  <table class="dept-report-table">
+    <thead>
+      <tr>
+        <th>Departament</th>
+        <th>Angajați</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in dept_data %}
+      <tr>
+        <td><strong>{{ row.departament }}</strong></td>
+        <td>{{ row.nr_angajati }}</td>
+        <td>{{ row.total_salariu | money }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="table-empty">Nu există date.</p>
+  {% endif %}
+</article>
+
+<article class="panel report-section" id="total">
+  <div class="panel__header">
+    <h2>3. Total salarii firmă</h2>
+  </div>
+  <p>Sumar pentru <strong>{{ count }}</strong> angajați:</p>
+  <div class="total-highlight">
+    <div>
+      <p class="total-highlight__label">Cost total salarii brute / lună</p>
+      <span class="total-highlight__amount">{{ total | money }}</span>
+    </div>
+  </div>
+</article>
+
+{% endblock %}
